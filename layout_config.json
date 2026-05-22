@@ -1,0 +1,67 @@
+{
+    "window": {
+        "width": 794,
+        "height": 545,
+        "border_radius": 10,
+        "border_color": "#dbb520",
+        "border_width": 9
+    },
+    "note_area": {
+        "height": 374,
+        "card_spacing": 26,
+        "card_width": 109,
+        "card_height": 84,
+        "margin": 7,
+        "frame_border_radius": 22,
+        "show_new_btn": true,
+        "show_exit_btn": true
+    },
+    "category_area": {
+        "height": 61,
+        "tag_radius": 10,
+        "selected_color": "#ffaa00",
+        "margin": 18,
+        "frame_border_radius": 3,
+        "scroll_fixed_height": 41,
+        "scroll_fixed_width": 229,
+        "scroll_spacing": 40,
+        "show_scroll_btns": true
+    },
+    "debug_panel": {
+        "visible": true,
+        "text": "调试模式已开启 - 日志输出到 debug.log | 按 F12 打开控件检查器",
+        "font_size": 10
+    },
+    "hexagon": {
+        "width": 92,
+        "height": 99,
+        "fill_color": "#000000",
+        "stroke_color": "#b8860b",
+        "stroke_width": 2,
+        "font_size": 13
+    },
+    "buttons": {
+        "scroll_btn": {
+            "size": 34,
+            "font_size": 24,
+            "border_radius": 0,
+            "bg_color": "#444",
+            "text_color": "#ffaa00",
+            "hover_bg": "#DAA520",
+            "hover_text": "#000",
+            "margin_left": 0,
+            "margin_right": 0
+        },
+        "corner_btn": {
+            "size": 50,
+            "font_size": 28,
+            "bg_color": "#FFA500",
+            "hover_bg": "#FFB833",
+            "text_color": "#FFFFFF",
+            "new_offset_x": 1,
+            "new_offset_y": -2,
+            "exit_offset_x": 50,
+            "exit_offset_y": -2
+        }
+    }
+}

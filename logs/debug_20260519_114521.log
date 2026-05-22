@@ -1,0 +1,43 @@
+2026-05-19 11:45:21,493 - INFO - <module> - 【日志文件】logs\debug_20260519_114521.log
+2026-05-19 11:45:21,607 - DEBUG - log_func_entry - 【入口】__main__()
+2026-05-19 11:45:21,609 - INFO - <module> - ==================================================
+2026-05-19 11:45:21,610 - INFO - <module> - 【启动调试版本】2026-05-19 11:45:21
+2026-05-19 11:45:21,610 - INFO - <module> - ==================================================
+2026-05-19 11:45:21,620 - DEBUG - log_func_entry - 【入口】DesktopNotePet.__init__()
+2026-05-19 11:45:21,621 - DEBUG - log_func_entry - 【入口】NoteData.__init__()
+2026-05-19 11:45:21,621 - DEBUG - log_func_entry - 【入口】NoteData.load_data(file_path=desktop_notes.json)
+2026-05-19 11:45:21,626 - INFO - log_data_change - 【数据变更】加载 数据  - notes=1, categories=['工作', '生活', '学习']
+2026-05-19 11:45:21,629 - DEBUG - log_func_exit - 【出口】NoteData.load_data -> None
+2026-05-19 11:45:21,629 - DEBUG - log_func_exit - 【出口】NoteData.__init__ -> notes=1, categories=['工作', '生活', '学习']
+2026-05-19 11:45:21,634 - DEBUG - log_func_entry - 【入口】DesktopNotePet.init_ui()
+2026-05-19 11:45:21,853 - DEBUG - log_func_entry - 【入口】DesktopNotePet.refresh_notes(category=全部)
+2026-05-19 11:45:21,853 - DEBUG - log_func_entry - 【入口】NoteData.get_notes_by_category(category=全部)
+2026-05-19 11:45:21,854 - DEBUG - log_func_exit - 【出口】NoteData.get_notes_by_category -> 1条笔记
+2026-05-19 11:45:21,855 - INFO - log_data_change - 【数据变更】刷新 笔记列表  - 分类=全部, 数量=1
+2026-05-19 11:45:21,855 - DEBUG - log_func_entry - 【入口】HexagonNote.__init__(title=测试笔记)
+2026-05-19 11:45:21,856 - DEBUG - log_func_exit - 【出口】HexagonNote.__init__ -> None
+2026-05-19 11:45:21,856 - DEBUG - log_func_exit - 【出口】DesktopNotePet.refresh_notes -> 加载1条笔记
+2026-05-19 11:45:21,856 - DEBUG - log_func_exit - 【出口】DesktopNotePet.init_ui -> None
+2026-05-19 11:45:21,857 - DEBUG - log_func_exit - 【出口】DesktopNotePet.__init__ -> None
+2026-05-19 11:45:21,871 - INFO - <module> - 【程序启动成功】
+2026-05-19 11:45:21,871 - DEBUG - log_func_exit - 【出口】__main__ -> None
+2026-05-19 11:45:21,872 - DEBUG - log_func_entry - 【入口】HexagonNote.paintEvent(title=测试笔记, selected=False, hovered=False)
+2026-05-19 11:45:21,881 - DEBUG - log_func_exit - 【出口】HexagonNote.paintEvent -> None
+2026-05-19 11:45:41,361 - DEBUG - log_func_entry - 【入口】HexagonNote.paintEvent(title=测试笔记, selected=False, hovered=False)
+2026-05-19 11:45:41,361 - DEBUG - log_func_exit - 【出口】HexagonNote.paintEvent -> None
+2026-05-19 11:45:41,530 - DEBUG - log_func_entry - 【入口】HexagonNote.paintEvent(title=测试笔记, selected=False, hovered=False)
+2026-05-19 11:45:41,531 - DEBUG - log_func_exit - 【出口】HexagonNote.paintEvent -> None
+2026-05-19 11:45:45,460 - DEBUG - log_func_entry - 【入口】HexagonNote.paintEvent(title=测试笔记, selected=False, hovered=False)
+2026-05-19 11:45:45,462 - DEBUG - log_func_exit - 【出口】HexagonNote.paintEvent -> None
+2026-05-19 11:45:46,449 - DEBUG - log_func_entry - 【入口】HexagonNote.enterEvent(title=测试笔记)
+2026-05-19 11:45:46,450 - DEBUG - log_func_exit - 【出口】HexagonNote.enterEvent -> None
+2026-05-19 11:45:46,451 - DEBUG - log_func_entry - 【入口】HexagonNote.paintEvent(title=测试笔记, selected=False, hovered=True)
+2026-05-19 11:45:46,452 - DEBUG - log_func_exit - 【出口】HexagonNote.paintEvent -> None
+2026-05-19 11:45:46,899 - DEBUG - log_func_entry - 【入口】HexagonNote.leaveEvent(title=测试笔记)
+2026-05-19 11:45:46,900 - DEBUG - log_func_exit - 【出口】HexagonNote.leaveEvent -> None
+2026-05-19 11:45:46,901 - DEBUG - log_func_entry - 【入口】HexagonNote.paintEvent(title=测试笔记, selected=False, hovered=False)
+2026-05-19 11:45:46,902 - DEBUG - log_func_exit - 【出口】HexagonNote.paintEvent -> None
+2026-05-19 11:45:50,639 - DEBUG - log_func_entry - 【入口】DesktopNotePet.close_app()
+2026-05-19 11:45:50,639 - INFO - log_ui_action - 【UI操作】退出程序 DesktopNotePet - 用户点击退出按钮
+2026-05-19 11:45:50,640 - INFO - close_app - 【程序正常退出】
+2026-05-19 11:45:50,640 - DEBUG - log_func_exit - 【出口】DesktopNotePet.close_app -> None

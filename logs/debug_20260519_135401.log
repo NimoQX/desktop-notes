@@ -1,0 +1,12 @@
+2026-05-19 13:54:01,008 - INFO - <module> - 【日志文件】logs\debug_20260519_135401.log
+2026-05-19 13:54:01,031 - DEBUG - log_func_entry - 【入口】__main__()
+2026-05-19 13:54:01,032 - INFO - <module> - ==================================================
+2026-05-19 13:54:01,032 - INFO - <module> - 【启动调试版本】2026-05-19 13:54:01
+2026-05-19 13:54:01,032 - INFO - <module> - ==================================================
+2026-05-19 13:54:01,040 - DEBUG - log_func_entry - 【入口】DesktopNotePet.__init__()
+2026-05-19 13:54:01,041 - DEBUG - log_func_entry - 【入口】NoteData.__init__()
+2026-05-19 13:54:01,041 - DEBUG - log_func_entry - 【入口】NoteData.load_data(file_path=desktop_notes.json)
+2026-05-19 13:54:01,041 - INFO - log_data_change - 【数据变更】加载 数据  - notes=1, categories=['工作', '生活', '学习']
+2026-05-19 13:54:01,043 - DEBUG - log_func_exit - 【出口】NoteData.load_data -> None
+2026-05-19 13:54:01,045 - DEBUG - log_func_exit - 【出口】NoteData.__init__ -> notes=1, categories=['工作', '生活', '学习']
+2026-05-19 13:54:01,045 - DEBUG - log_func_entry - 【入口】DesktopNotePet.init_ui()

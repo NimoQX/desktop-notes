@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>窗口布局编辑器 - 可视化编辑版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        /* 顶部工具栏 */
+        .toolbar {
+            background: rgba(41, 41, 41, 0.95);
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #daa520;
+        }
+
+        .toolbar h1 {
+            color: #ffd700;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toolbar-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 13px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #daa520 0%, #b8860b 100%);
+            color: #000;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #ffd700 0%, #daa520 100%);
+        }
+
+        .btn-secondary {
+            background: #444;
+            color: #fff;
+        }
+
+        .btn-secondary:hover {
+            background: #666;
+        }
+
+        .btn-danger {
+            background: #c0392b;
+            color: #fff;
+        }
+
+        .btn-danger:hover {
+            background: #e74c3c;
+        }
+
+        /* 主内容区 */
+        .main-content {
+            display: flex;
+            height: calc(100vh - 65px);
+        }
+
+        /* 左侧属性面板 */
+        .property-panel {
+            width: 350px;
+            background: rgba(41, 41, 41, 0.9);
+            border-right: 2px solid #daa520;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .panel-section {
+            margin-bottom: 25px;
+        }
+
+        .panel-section h3 {
+            color: #daa520;
+            font-size: 14px;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #444;
+        }
+
+        .property-row {
+            margin-bottom: 12px;
+        }
+
+        .property-row label {
+            display: block;
+            font-size: 12px;
+            color: #aaa;
+            margin-bottom: 5px;
+        }
+
+        .property-row input,
+        .property-row select,
+        .property-row textarea {
+            width: 100%;
+            padding: 8px;
+            background: #333;
+            border: 1px solid #555;
+            border-radius: 5px;
+            color: #fff;
+            font-size: 12px;
+        }
+
+        .property-row input:focus,
+        .property-row select:focus,
+        .property-row textarea:focus {
+            border-color: #daa520;
+            outline: none;
+        }
+
+        .property-row textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .property-row input[type="checkbox"] {
+            width: auto;
+            margin-right: 8px;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .property-row .row-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .property-row .row-actions button {
+            flex: 1;
+            padding: 6px;
+            font-size: 11px;
+        }
+
+        /* 选中提示 */
+        .selection-info {
+            background: rgba(218, 165, 32, 0.1);
+            border: 1px solid #daa520;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 20px;
+        }
+
+        .selection-info .selection-title {
+            color: #ffd700;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .selection-info .selection-path {
+            font-size: 11px;
+            color: #aaa;
+            font-family: 'Consolas', monospace;
+        }
+
+        /* 布局预览区 */
+        .preview-area {
+            flex: 1;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow: auto;
+            position: relative;
+        }
+
+        .preview-container {
+            position: relative;
+            margin-bottom: 30px;
+        }
+
+        .preview-window {
+            background: rgba(41, 41, 41, 0.95);
+            border-radius: 20px;
+            border: 3px solid #daa520;
+            box-shadow: 0 0 40px rgba(218, 165, 32, 0.3), inset 0 0 60px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+            cursor: default;
+        }
+
+        /* 选中状态 */
+        .preview-window.selected {
+            outline: 2px dashed #ffd700;
+            outline-offset: 2px;
+        }
+
+        .preview-note-area.selected,
+        .preview-category-area.selected,
+        .preview-debug-panel.selected,
+        .preview-hexagon.selected,
+        .preview-corner-btn.selected {
+            outline: 2px solid #00ff00;
+            outline-offset: -2px;
+            position: relative;
+        }
+
+        .preview-note-area.selected::after,
+        .preview-category-area.selected::after,
+        .preview-debug-panel.selected::after,
+        .preview-hexagon.selected::after,
+        .preview-corner-btn.selected::after {
+            content: attr(data-element-name);
+            position: absolute;
+            top: -20px;
+            left: 0;
+            background: #00ff00;
+            color: #000;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+
+        /* 笔记区域预览 */
+        .preview-note-area {
+            border: 2px solid #daa520;
+            border-radius: 12px;
+            position: relative;
+            background: rgba(20, 20, 20, 0.5);
+            overflow: hidden;
+            margin: 15px;
+            cursor: pointer;
+        }
+
+        .preview-note-scroll {
+            height: 100%;
+            padding: 12px;
+            display: flex;
+            gap: 20px;
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
+
+        .preview-hexagon {
+            width: 80px;
+            height: 92px;
+            flex-shrink: 0;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .preview-hexagon:hover {
+            transform: scale(1.05);
+        }
+
+        .preview-hexagon svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .preview-hex-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #fff;
+            font-size: 10px;
+            font-weight: bold;
+            text-align: center;
+            width: 65px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .hex-fill { fill: #292929; }
+        .hex-stroke { stroke: #b8860b; stroke-width: 2; }
+
+        /* 角落按钮 */
+        .preview-corner-btn {
+            width: 35px;
+            height: 35px;
+            position: absolute;
+            background: linear-gradient(135deg, #ffa500 0%, #ff8c00 100%);
+            border: none;
+            border-radius: 0;
+            font-size: 20px;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .preview-corner-btn:hover {
+            transform: scale(1.1);
+            background: linear-gradient(135deg, #ffb833 0%, #ffa500 100%);
+        }
+
+        .preview-new-btn {
+            bottom: -2px;
+            left: -2px;
+            clip-path: polygon(0 100%, 0 0, 100% 0);
+        }
+
+        .preview-exit-btn {
+            top: -2px;
+            right: -2px;
+            clip-path: polygon(100% 0, 0 0, 100% 100%);
+            font-size: 16px;
+        }
+
+        /* 分类区域预览 */
+        .preview-category-area {
+            margin: 0 15px 12px;
+            padding: 10px 12px;
+            background: rgba(41, 41, 41, 0.95);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .preview-category-tag {
+            padding: 6px 14px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .preview-category-tag:hover {
+            transform: scale(1.05);
+        }
+
+        .preview-category-tag.selected {
+            background: #daa520;
+            color: #000;
+        }
+
+        .preview-category-tag.normal {
+            background: #444;
+            color: #fff;
+        }
+
+        .preview-divider {
+            color: #666;
+            font-size: 14px;
+        }
+
+        /* 调试面板预览 */
+        .preview-debug-panel {
+            text-align: center;
+            padding: 6px;
+            color: #daa520;
+            font-size: 10px;
+            cursor: pointer;
+        }
+
+        /* 布局结构树 */
+        .structure-tree {
+            margin-top: auto;
+        }
+
+        .tree-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .tree-header h3 {
+            color: #daa520;
+            font-size: 14px;
+        }
+
+        .tree-expand-all {
+            font-size: 11px;
+            color: #daa520;
+            cursor: pointer;
+        }
+
+        .tree-expand-all:hover {
+            text-decoration: underline;
+        }
+
+        .tree-item {
+            padding: 8px 12px;
+            background: #333;
+            border-radius: 5px;
+            margin-bottom: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .tree-item:hover {
+            background: #444;
+        }
+
+        .tree-item.selected {
+            background: #daa520;
+            color: #000;
+        }
+
+        .tree-item .item-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tree-item .item-icon {
+            font-size: 14px;
+        }
+
+        .tree-item .item-name {
+            font-size: 12px;
+        }
+
+        .tree-item .item-type {
+            font-size: 10px;
+            opacity: 0.7;
+        }
+
+        .tree-children {
+            margin-left: 20px;
+            border-left: 1px solid #444;
+            padding-left: 10px;
+        }
+
+        /* 布局配置 JSON 展示 */
+        .config-display {
+            width: 100%;
+            background: rgba(20, 20, 20, 0.8);
+            border: 1px solid #daa520;
+            border-radius: 10px;
+            padding: 15px;
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        .config-display pre {
+            font-family: 'Consolas', monospace;
+            font-size: 11px;
+            color: #daa520;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        /* 模态框 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            display: none;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal {
+            background: #292929;
+            border: 2px solid #daa520;
+            border-radius: 15px;
+            padding: 25px;
+            min-width: 400px;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal h2 {
+            color: #ffd700;
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+
+        .modal textarea {
+            width: 100%;
+            height: 200px;
+            padding: 12px;
+            background: #333;
+            border: 1px solid #555;
+            border-radius: 8px;
+            color: #fff;
+            font-family: 'Consolas', monospace;
+            font-size: 12px;
+            resize: vertical;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        /* 尺寸信息 */
+        .size-info {
+            position: absolute;
+            top: -35px;
+            left: 0;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 11px;
+            color: #daa520;
+            border: 1px solid #daa520;
+        }
+
+        /* 颜色选择器 */
+        .color-preview {
+            width: 30px;
+            height: 30px;
+            border-radius: 5px;
+            display: inline-block;
+            vertical-align: middle;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+
+        .color-input-wrapper {
+            display: flex;
+            align-items: center;
+        }
+
+        /* 网格背景 */
+        .grid-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                linear-gradient(rgba(218, 165, 32, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(218, 165, 32, 0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+            pointer-events: none;
+            border-radius: 20px;
+        }
+
+        /* 拖拽控制点 */
+        .resize-handle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #00ff00;
+            border: 2px solid #000;
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 100;
+            display: none;
+        }
+
+        .resize-handle.show {
+            display: block;
+        }
+
+        .resize-handle.nw { top: -5px; left: -5px; cursor: nw-resize; }
+        .resize-handle.ne { top: -5px; right: -5px; cursor: ne-resize; }
+        .resize-handle.sw { bottom: -5px; left: -5px; cursor: sw-resize; }
+        .resize-handle.se { bottom: -5px; right: -5px; cursor: se-resize; }
+        .resize-handle.n { top: -5px; left: 50%; transform: translateX(-50%); cursor: n-resize; }
+        .resize-handle.s { bottom: -5px; left: 50%; transform: translateX(-50%); cursor: s-resize; }
+        .resize-handle.e { right: -5px; top: 50%; transform: translateY(-50%); cursor: e-resize; }
+        .resize-handle.w { left: -5px; top: 50%; transform: translateY(-50%); cursor: w-resize; }
+
+        /* 提示工具 */
+        .tooltip {
+            position: fixed;
+            background: rgba(0, 0, 0, 0.9);
+            border: 1px solid #daa520;
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-size: 11px;
+            color: #fff;
+            z-index: 1000;
+            pointer-events: none;
+            max-width: 250px;
+        }
+
+        .tooltip-title {
+            color: #ffd700;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        /* 空状态提示 */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .empty-state-text {
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部工具栏 -->
+    <div class="toolbar">
+        <h1>
+            <span>🎨</span>
+            <span>窗口布局编辑器 - 可视化编辑版</span>
+        </h1>
+        <div class="toolbar-actions">
+            <button class="btn btn-secondary" onclick="showImportModal()">导入配置</button>
+            <button class="btn btn-primary" onclick="showExportModal()">导出配置</button>
+            <button class="btn btn-danger" onclick="resetLayout()">重置布局</button>
+        </div>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="main-content">
+        <!-- 左侧属性面板 -->
+        <div class="property-panel">
+            <!-- 选中信息 -->
+            <div class="selection-info" id="selectionInfo" style="display: none;">
+                <div class="selection-title">🎯 已选中：<span id="selectedElementName">-</span></div>
+                <div class="selection-path" id="selectedElementPath">-</div>
+            </div>
+
+            <!-- 主窗口属性 -->
+            <div class="panel-section" id="windowProperties">
+                <h3>🖼️ 主窗口属性</h3>
+                
+                <div class="property-row">
+                    <label>窗口宽度</label>
+                    <input type="number" id="windowWidth" value="800" onchange="updatePreview()">
+                </div>
+                
+                <div class="property-row">
+                    <label>窗口高度</label>
+                    <input type="number" id="windowHeight" value="550" onchange="updatePreview()">
+                </div>
+                
+                <div class="property-row">
+                    <label>圆角半径</label>
+                    <input type="number" id="windowRadius" value="20" onchange="updatePreview()">
+                </div>
+                
+                <div class="property-row">
+                    <label>边框颜色</label>
+                    <div class="color-input-wrapper">
+                        <div class="color-preview" id="borderColorPreview" style="background: #daa520;"></div>
+                        <input type="color" id="borderColor" value="#daa520" onchange="updateBorderColor()">
+                    </div>
+                </div>
+                
+                <div class="property-row">
+                    <label>边框宽度</label>
+                    <input type="number" id="borderWidth" value="3" onchange="updatePreview()">
+                </div>
+            </div>
+
+            <!-- 笔记区域属性 -->
+            <div class="panel-section" id="noteAreaProperties" style="display: none;">
+                <h3>📝 笔记区域属性</h3>
+                
+                <div class="property-row">
+                    <label>笔记区域高度</label>
+                    <input type="number" id="noteAreaHeight" value="380" onchange="updatePreview()">
+                </div>
+                
+                <div class="property-row">
+                    <label>笔记卡片间距</label>
+                    <input type="number" id="noteSpacing" value="25" onchange="updatePreview()">
+                </div>
+                
+                <div class="property-row">
+                    <label>笔记卡片宽度</label>
+                    <input type="number" id="noteWidth" value="100" onchange="updatePreview()">
+                </div>
+                
+                <div class="property-row">
+                    <label>笔记卡片高度</label>
+                    <input type="number" id="noteHeight" value="115" onchange="updatePreview()">
+                </div>
+
+                <div class="property-row">
+                    <label>外边距</label>
+                    <input type="number" id="noteMargin" value="15" onchange="updatePreview()">
+                </div>
+
+                <div class="property-row">
+                    <div class="checkbox-label">
+                        <input type="checkbox" id="showNewBtn" checked onchange="updatePreview()">
+                        <span>显示新建按钮</span>
+                    </div>
+                </div>
+
+                <div class="property-row">
+                    <div class="checkbox-label">
+                        <input type="checkbox" id="showExitBtn" checked onchange="updatePreview()">
+                        <span>显示退出按钮</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 分类区域属性 -->
+            <div class="panel-section" id="categoryAreaProperties" style="display: none;">
+                <h3>🏷️ 分类区域属性</h3>
+                
+                <div class="property-row">
+                    <label>分类标签高度</label>
+                    <input type="number" id="categoryHeight" value="40" onchange="updatePreview()">
+                </div>
+                
+                <div class="property-row">
+                    <label>标签圆角</label>
+                    <input type="number" id="categoryRadius" value="12" onchange="updatePreview()">
+                </div>
+                
+                <div class="property-row">
+                    <label>选中标签颜色</label>
+                    <div class="color-input-wrapper">
+                        <div class="color-preview" id="categorySelectedPreview" style="background: #daa520;"></div>
+                        <input type="color" id="categorySelectedColor" value="#daa520" onchange="updatePreview()">
+                    </div>
+                </div>
+
+                <div class="property-row">
+                    <label>外边距</label>
+                    <input type="number" id="categoryMargin" value="12" onchange="updatePreview()">
+                </div>
+            </div>
+
+            <!-- 调试面板属性 -->
+            <div class="panel-section" id="debugPanelProperties" style="display: none;">
+                <h3>🛠️ 调试面板属性</h3>
+                
+                <div class="property-row">
+                    <div class="checkbox-label">
+                        <input type="checkbox" id="showDebugPanel" checked onchange="updatePreview()">
+                        <span>显示调试面板</span>
+                    </div>
+                </div>
+                
+                <div class="property-row">
+                    <label>调试信息文本</label>
+                    <input type="text" id="debugText" value="调试模式已开启 - 日志输出到 debug.log | 按 F12 打开控件检查器" onchange="updatePreview()">
+                </div>
+
+                <div class="property-row">
+                    <label>字体大小</label>
+                    <input type="number" id="debugFontSize" value="10" onchange="updatePreview()">
+                </div>
+            </div>
+
+            <!-- 六边形卡片属性 -->
+            <div class="panel-section" id="hexagonProperties" style="display: none;">
+                <h3>⬡ 六边形卡片属性</h3>
+                
+                <div class="property-row">
+                    <label>卡片宽度</label>
+                    <input type="number" id="hexWidth" value="80" onchange="updatePreview()">
+                </div>
+                
+                <div class="property-row">
+                    <label>卡片高度</label>
+                    <input type="number" id="hexHeight" value="92" onchange="updatePreview()">
+                </div>
+                
+                <div class="property-row">
+                    <label>填充颜色</label>
+                    <div class="color-input-wrapper">
+                        <div class="color-preview" id="hexFillPreview" style="background: #292929;"></div>
+                        <input type="color" id="hexFillColor" value="#292929" onchange="updatePreview()">
+                    </div>
+                </div>
+
+                <div class="property-row">
+                    <label>描边颜色</label>
+                    <div class="color-input-wrapper">
+                        <div class="color-preview" id="hexStrokePreview" style="background: #b8860b;"></div>
+                        <input type="color" id="hexStrokeColor" value="#b8860b" onchange="updatePreview()">
+                    </div>
+                </div>
+
+                <div class="property-row">
+                    <label>描边宽度</label>
+                    <input type="number" id="hexStrokeWidth" value="2" min="0.5" max="5" step="0.5" onchange="updatePreview()">
+                </div>
+
+                <div class="property-row">
+                    <label>文字大小</label>
+                    <input type="number" id="hexFontSize" value="10" onchange="updatePreview()">
+                </div>
+
+                <div class="property-row">
+                    <div class="row-actions">
+                        <button class="btn btn-secondary" onclick="duplicateHexagon()">复制卡片</button>
+                        <button class="btn btn-danger" onclick="deleteHexagon()">删除卡片</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 布局结构树 -->
+            <div class="panel-section structure-tree">
+                <div class="tree-header">
+                    <h3>📐 布局结构</h3>
+                    <span class="tree-expand-all" onclick="toggleAllTreeItems()">展开/收起</span>
+                </div>
+                <div id="structureTree">
+                    <div class="tree-item selected" onclick="selectElement('main')" data-element="main">
+                        <div class="item-info">
+                            <span class="item-icon">🖼️</span>
+                            <span class="item-name">主窗口</span>
+                        </div>
+                        <span class="item-type">DesktopNotePet</span>
+                    </div>
+                    <div class="tree-children">
+                        <div class="tree-item" onclick="selectElement('noteArea')" data-element="noteArea">
+                            <div class="item-info">
+                                <span class="item-icon">📝</span>
+                                <span class="item-name">笔记区域</span>
+                            </div>
+                            <span class="item-type">note_area</span>
+                        </div>
+                        <div class="tree-children">
+                            <div class="tree-item" onclick="selectElement('noteScroll')" data-element="noteScroll">
+                                <div class="item-info">
+                                    <span class="item-icon">📜</span>
+                                    <span class="item-name">滚动容器</span>
+                                </div>
+                                <span class="item-type">scroll</span>
+                            </div>
+                            <div class="tree-item" onclick="selectElement('newBtn')" data-element="newBtn">
+                                <div class="item-info">
+                                    <span class="item-icon">➕</span>
+                                    <span class="item-name">新建按钮</span>
+                                </div>
+                                <span class="item-type">button</span>
+                            </div>
+                            <div class="tree-item" onclick="selectElement('exitBtn')" data-element="exitBtn">
+                                <div class="item-info">
+                                    <span class="item-icon">❌</span>
+                                    <span class="item-name">退出按钮</span>
+                                </div>
+                                <span class="item-type">button</span>
+                            </div>
+                        </div>
+                        <div class="tree-item" onclick="selectElement('categoryArea')" data-element="categoryArea">
+                            <div class="item-info">
+                                <span class="item-icon">🏷️</span>
+                                <span class="item-name">分类区域</span>
+                            </div>
+                            <span class="item-type">category_frame</span>
+                        </div>
+                        <div class="tree-item" onclick="selectElement('debugPanel')" data-element="debugPanel">
+                            <div class="item-info">
+                                <span class="item-icon">🛠️</span>
+                                <span class="item-name">调试面板</span>
+                            </div>
+                            <span class="item-type">debug_panel</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧预览区 -->
+        <div class="preview-area">
+            <div class="preview-container">
+                <div class="size-info" id="sizeInfo">800 × 550</div>
+                <div class="preview-window" id="previewWindow" onclick="selectElement('main', event)">
+                    <div class="grid-background"></div>
+                    
+                    <!-- 笔记区域 -->
+                    <div class="preview-note-area" id="previewNoteArea" onclick="selectElement('noteArea', event)" data-element-name="笔记区域 (note_area)">
+                        <div class="preview-note-scroll" id="previewNoteScroll">
+                            <div class="preview-hexagon" onclick="selectElement('hexagon', event)" data-element-name="六边形卡片">
+                                <svg viewBox="0 0 100 115">
+                                    <polygon points="50,5 95,30 95,85 50,110 5,85 5,30" class="hex-fill"/>
+                                    <polygon points="50,5 95,30 95,85 50,110 5,85 5,30" class="hex-stroke" fill="none"/>
+                                </svg>
+                                <div class="preview-hex-text">工作周报</div>
+                            </div>
+                            <div class="preview-hexagon" onclick="selectElement('hexagon', event)" data-element-name="六边形卡片">
+                                <svg viewBox="0 0 100 115">
+                                    <polygon points="50,5 95,30 95,85 50,110 5,85 5,30" class="hex-fill"/>
+                                    <polygon points="50,5 95,30 95,85 50,110 5,85 5,30" class="hex-stroke" fill="none"/>
+                                </svg>
+                                <div class="preview-hex-text">购物清单</div>
+                            </div>
+                            <div class="preview-hexagon" onclick="selectElement('hexagon', event)" data-element-name="六边形卡片">
+                                <svg viewBox="0 0 100 115">
+                                    <polygon points="50,5 95,30 95,85 50,110 5,85 5,30" class="hex-fill"/>
+                                    <polygon points="50,5 95,30 95,85 50,110 5,85 5,30" class="hex-stroke" fill="none"/>
+                                </svg>
+                                <div class="preview-hex-text">学习笔记</div>
+                            </div>
+                            <div class="preview-hexagon" onclick="selectElement('hexagon', event)" data-element-name="六边形卡片">
+                                <svg viewBox="0 0 100 115">
+                                    <polygon points="50,5 95,30 95,85 50,110 5,85 5,30" class="hex-fill"/>
+                                    <polygon points="50,5 95,30 95,85 50,110 5,85 5,30" class="hex-stroke" fill="none"/>
+                                </svg>
+                                <div class="preview-hex-text">会议记录</div>
+                            </div>
+                            <div class="preview-hexagon" onclick="selectElement('hexagon', event)" data-element-name="六边形卡片">
+                                <svg viewBox="0 0 100 115">
+                                    <polygon points="50,5 95,30 95,85 50,110 5,85 5,30" class="hex-fill"/>
+                                    <polygon points="50,5 95,30 95,85 50,110 5,85 5,30" class="hex-stroke" fill="none"/>
+                                </svg>
+                                <div class="preview-hex-text">待办事项</div>
+                            </div>
+                        </div>
+                        
+                        <button class="preview-corner-btn preview-new-btn" onclick="selectElement('newBtn', event)" data-element-name="新建按钮">+</button>
+                        <button class="preview-corner-btn preview-exit-btn" onclick="selectElement('exitBtn', event)" data-element-name="退出按钮">×</button>
+                    </div>
+                    
+                    <!-- 分类区域 -->
+                    <div class="preview-category-area" id="previewCategoryArea" onclick="selectElement('categoryArea', event)" data-element-name="分类区域 (category_frame)">
+                        <div class="preview-category-tag selected">全部</div>
+                        <span class="preview-divider">|</span>
+                        <div class="preview-category-tag normal">工作</div>
+                        <div class="preview-category-tag normal">生活</div>
+                        <div class="preview-category-tag normal">学习</div>
+                        <span class="preview-divider">|</span>
+                        <div class="preview-category-tag normal">待分类</div>
+                    </div>
+                    
+                    <!-- 调试面板 -->
+                    <div class="preview-debug-panel" id="previewDebugPanel" onclick="selectElement('debugPanel', event)" data-element-name="调试面板 (debug_panel)">
+                        🛠️ 调试模式已开启 - 日志输出到 debug.log | 按 F12 打开控件检查器
+                    </div>
+                </div>
+            </div>
+
+            <!-- 当前配置展示 -->
+            <div class="panel-section" style="width: 100%; max-width: 800px;">
+                <h3 style="color: #daa520; font-size: 14px; margin-bottom: 15px;">📋 当前布局配置</h3>
+                <div class="config-display">
+                    <pre id="configDisplay">{}</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 导入模态框 -->
+    <div class="modal-overlay" id="importModal">
+        <div class="modal">
+            <h2>📥 导入布局配置</h2>
+            <textarea id="importTextarea" placeholder="粘贴布局配置 JSON..."></textarea>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="hideImportModal()">取消</button>
+                <button class="btn btn-primary" onclick="importLayout()">导入</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 导出模态框 -->
+    <div class="modal-overlay" id="exportModal">
+        <div class="modal">
+            <h2>📤 导出布局配置</h2>
+            <textarea id="exportTextarea" readonly></textarea>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="hideExportModal()">关闭</button>
+                <button class="btn btn-primary" onclick="copyConfig()">复制到剪贴板</button>
+                <button class="btn btn-primary" onclick="downloadConfig()">导出文件</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 提示工具 -->
+    <div class="tooltip" id="tooltip" style="display: none;">
+        <div class="tooltip-title"></div>
+        <div class="tooltip-content"></div>
+    </div>
+
+    <script>
+        // 当前布局配置
+        let currentConfig = {
+            window: {
+                width: 800,
+                height: 550,
+                border_radius: 20,
+                border_color: "#daa520",
+                border_width: 3
+            },
+            note_area: {
+                height: 380,
+                card_spacing: 25,
+                card_width: 100,
+                card_height: 115,
+                margin: 15,
+                show_new_btn: true,
+                show_exit_btn: true
+            },
+            category_area: {
+                height: 40,
+                tag_radius: 12,
+                selected_color: "#daa520",
+                margin: 12
+            },
+            debug_panel: {
+                visible: true,
+                text: "调试模式已开启 - 日志输出到 debug.log | 按 F12 打开控件检查器",
+                font_size: 10
+            },
+            hexagon: {
+                width: 80,
+                height: 92,
+                fill_color: "#292929",
+                stroke_color: "#b8860b",
+                stroke_width: 2,
+                font_size: 10
+            }
+        };
+
+        // 当前选中的元素
+        let selectedElement = 'main';
+
+        // 更新预览
+        function updatePreview() {
+            // 更新配置
+            currentConfig.window.width = parseInt(document.getElementById('windowWidth').value);
+            currentConfig.window.height = parseInt(document.getElementById('windowHeight').value);
+            currentConfig.window.border_radius = parseInt(document.getElementById('windowRadius').value);
+            currentConfig.window.border_color = document.getElementById('borderColor').value;
+            currentConfig.window.border_width = parseInt(document.getElementById('borderWidth').value);
+            
+            currentConfig.note_area.height = parseInt(document.getElementById('noteAreaHeight').value);
+            currentConfig.note_area.card_spacing = parseInt(document.getElementById('noteSpacing').value);
+            currentConfig.note_area.card_width = parseInt(document.getElementById('noteWidth').value);
+            currentConfig.note_area.card_height = parseInt(document.getElementById('noteHeight').value);
+            currentConfig.note_area.margin = parseInt(document.getElementById('noteMargin').value);
+            currentConfig.note_area.show_new_btn = document.getElementById('showNewBtn').checked;
+            currentConfig.note_area.show_exit_btn = document.getElementById('showExitBtn').checked;
+            
+            currentConfig.category_area.height = parseInt(document.getElementById('categoryHeight').value);
+            currentConfig.category_area.tag_radius = parseInt(document.getElementById('categoryRadius').value);
+            currentConfig.category_area.selected_color = document.getElementById('categorySelectedColor').value;
+            currentConfig.category_area.margin = parseInt(document.getElementById('categoryMargin').value);
+            
+            currentConfig.debug_panel.visible = document.getElementById('showDebugPanel').checked;
+            currentConfig.debug_panel.text = document.getElementById('debugText').value;
+            currentConfig.debug_panel.font_size = parseInt(document.getElementById('debugFontSize').value);
+
+            currentConfig.hexagon.width = parseInt(document.getElementById('hexWidth').value);
+            currentConfig.hexagon.height = parseInt(document.getElementById('hexHeight').value);
+            currentConfig.hexagon.fill_color = document.getElementById('hexFillColor').value;
+            currentConfig.hexagon.stroke_color = document.getElementById('hexStrokeColor').value;
+            currentConfig.hexagon.stroke_width = parseFloat(document.getElementById('hexStrokeWidth').value);
+            currentConfig.hexagon.font_size = parseInt(document.getElementById('hexFontSize').value);
+
+            // 更新预览窗口样式
+            const previewWindow = document.getElementById('previewWindow');
+            previewWindow.style.width = currentConfig.window.width + 'px';
+            previewWindow.style.height = currentConfig.window.height + 'px';
+            previewWindow.style.borderRadius = currentConfig.window.border_radius + 'px';
+            previewWindow.style.borderColor = currentConfig.window.border_color;
+            previewWindow.style.borderWidth = currentConfig.window.border_width + 'px';
+
+            // 更新笔记区域
+            const noteArea = document.getElementById('previewNoteArea');
+            noteArea.style.height = currentConfig.note_area.height + 'px';
+            noteArea.style.margin = currentConfig.note_area.margin + 'px';
+
+            // 更新笔记滚动区域间距
+            const noteScroll = document.getElementById('previewNoteScroll');
+            noteScroll.style.gap = currentConfig.note_area.card_spacing + 'px';
+
+            // 更新六边形卡片尺寸
+            const hexagons = document.querySelectorAll('.preview-hexagon');
+            hexagons.forEach(hex => {
+                hex.style.width = currentConfig.hexagon.width + 'px';
+                hex.style.height = currentConfig.hexagon.height + 'px';
+                
+                // 更新 SVG 样式
+                const svgFill = hex.querySelector('.hex-fill');
+                const svgStroke = hex.querySelector('.hex-stroke');
+                if (svgFill) svgFill.style.fill = currentConfig.hexagon.fill_color;
+                if (svgStroke) {
+                    svgStroke.style.stroke = currentConfig.hexagon.stroke_color;
+                    svgStroke.style.strokeWidth = currentConfig.hexagon.stroke_width;
+                }
+                
+                // 更新文字大小
+                const hexText = hex.querySelector('.preview-hex-text');
+                if (hexText) hexText.style.fontSize = currentConfig.hexagon.font_size + 'px';
+            });
+
+            // 更新分类区域
+            const categoryArea = document.getElementById('previewCategoryArea');
+            categoryArea.style.height = currentConfig.category_area.height + 'px';
+            categoryArea.style.margin = `0 ${currentConfig.category_area.margin}px ${currentConfig.category_area.margin}px`;
+
+            // 更新分类标签圆角
+            const categoryTags = document.querySelectorAll('.preview-category-tag');
+            categoryTags.forEach(tag => {
+                tag.style.borderRadius = currentConfig.category_area.tag_radius + 'px';
+            });
+
+            // 更新选中标签颜色
+            const selectedTags = document.querySelectorAll('.preview-category-tag.selected');
+            selectedTags.forEach(tag => {
+                tag.style.backgroundColor = currentConfig.category_area.selected_color;
+            });
+
+            // 更新调试面板
+            const debugPanel = document.getElementById('previewDebugPanel');
+            debugPanel.style.display = currentConfig.debug_panel.visible ? 'block' : 'none';
+            debugPanel.textContent = currentConfig.debug_panel.text;
+            debugPanel.style.fontSize = currentConfig.debug_panel.font_size + 'px';
+
+            // 更新按钮显示
+            const newBtn = document.querySelector('.preview-new-btn');
+            const exitBtn = document.querySelector('.preview-exit-btn');
+            newBtn.style.display = currentConfig.note_area.show_new_btn ? 'flex' : 'none';
+            exitBtn.style.display = currentConfig.note_area.show_exit_btn ? 'flex' : 'none';
+
+            // 更新尺寸信息
+            document.getElementById('sizeInfo').textContent = 
+                currentConfig.window.width + ' × ' + currentConfig.window.height;
+
+            // 更新配置显示
+            updateConfigDisplay();
+        }
+
+        // 更新边框颜色预览
+        function updateBorderColor() {
+            const color = document.getElementById('borderColor').value;
+            document.getElementById('borderColorPreview').style.background = color;
+            updatePreview();
+        }
+
+        // 更新配置显示
+        function updateConfigDisplay() {
+            document.getElementById('configDisplay').textContent = JSON.stringify(currentConfig, null, 2);
+        }
+
+        // 选择元素
+        function selectElement(elementId, event) {
+            if (event) {
+                event.stopPropagation();
+            }
+
+            selectedElement = elementId;
+
+            // 移除所有选中状态
+            document.querySelectorAll('.tree-item, .preview-window, .preview-note-area, .preview-category-area, .preview-debug-panel, .preview-hexagon, .preview-corner-btn').forEach(el => {
+                el.classList.remove('selected');
+            });
+
+            // 添加选中状态到树
+            document.querySelectorAll(`.tree-item[data-element="${elementId}"]`).forEach(el => {
+                el.classList.add('selected');
+            });
+
+            // 添加选中状态到预览元素
+            const previewMap = {
+                'main': 'previewWindow',
+                'noteArea': 'previewNoteArea',
+                'categoryArea': 'previewCategoryArea',
+                'debugPanel': 'previewDebugPanel',
+                'newBtn': null,
+                'exitBtn': null,
+                'noteScroll': 'previewNoteScroll',
+                'hexagon': null
+            };
+
+            if (previewMap[elementId]) {
+                const el = document.getElementById(previewMap[elementId]);
+                if (el) el.classList.add('selected');
+            }
+
+            // 处理六边形和按钮的特殊情况
+            if (elementId === 'hexagon') {
+                const hex = event.target.closest('.preview-hexagon');
+                if (hex) hex.classList.add('selected');
+            } else if (elementId === 'newBtn') {
+                const btn = document.querySelector('.preview-new-btn');
+                if (btn) btn.classList.add('selected');
+            } else if (elementId === 'exitBtn') {
+                const btn = document.querySelector('.preview-exit-btn');
+                if (btn) btn.classList.add('selected');
+            }
+
+            // 更新属性面板显示
+            updatePropertyPanel(elementId);
+
+            // 更新选中信息
+            updateSelectionInfo(elementId);
+        }
+
+        // 更新属性面板显示
+        function updatePropertyPanel(elementId) {
+            // 隐藏所有属性面板
+            document.querySelectorAll('.panel-section').forEach(section => {
+                if (!section.classList.contains('structure-tree')) {
+                    section.style.display = 'none';
+                }
+            });
+
+            // 显示对应的属性面板
+            const panelMap = {
+                'main': 'windowProperties',
+                'noteArea': 'noteAreaProperties',
+                'noteScroll': 'noteAreaProperties',
+                'newBtn': 'noteAreaProperties',
+                'exitBtn': 'noteAreaProperties',
+                'hexagon': 'hexagonProperties',
+                'categoryArea': 'categoryAreaProperties',
+                'debugPanel': 'debugPanelProperties'
+            };
+
+            const panelId = panelMap[elementId];
+            if (panelId) {
+                document.getElementById(panelId).style.display = 'block';
+            }
+        }
+
+        // 更新选中信息
+        function updateSelectionInfo(elementId) {
+            const selectionInfo = document.getElementById('selectionInfo');
+            const elementName = document.getElementById('selectedElementName');
+            const elementPath = document.getElementById('selectedElementPath');
+
+            const elementNames = {
+                'main': '主窗口',
+                'noteArea': '笔记区域',
+                'noteScroll': '滚动容器',
+                'newBtn': '新建按钮',
+                'exitBtn': '退出按钮',
+                'hexagon': '六边形卡片',
+                'categoryArea': '分类区域',
+                'debugPanel': '调试面板'
+            };
+
+            const elementPaths = {
+                'main': 'DesktopNotePet',
+                'noteArea': 'DesktopNotePet > note_area_frame > note_scroll',
+                'noteScroll': 'DesktopNotePet > note_area_frame > note_scroll',
+                'newBtn': 'DesktopNotePet > note_area_frame > note_scroll > new_note_btn',
+                'exitBtn': 'DesktopNotePet > note_area_frame > note_scroll > exit_btn',
+                'hexagon': 'DesktopNotePet > note_area_frame > note_scroll > HexagonNote[]',
+                'categoryArea': 'DesktopNotePet > category_frame',
+                'debugPanel': 'DesktopNotePet > debug_panel'
+            };
+
+            selectionInfo.style.display = 'block';
+            elementName.textContent = elementNames[elementId] || elementId;
+            elementPath.textContent = elementPaths[elementId] || elementId;
+        }
+
+        // 切换树节点展开/收起
+        function toggleAllTreeItems() {
+            const children = document.querySelectorAll('.tree-children');
+            children.forEach(child => {
+                child.style.display = child.style.display === 'none' ? 'block' : 'none';
+            });
+        }
+
+        // 复制六边形卡片
+        function duplicateHexagon() {
+            const noteScroll = document.getElementById('previewNoteScroll');
+            const hexagon = noteScroll.querySelector('.preview-hexagon');
+            if (hexagon) {
+                const newHex = hexagon.cloneNode(true);
+                newHex.onclick = function(event) {
+                    selectElement('hexagon', event);
+                };
+                newHex.querySelector('.preview-hex-text').textContent = '新卡片';
+                noteScroll.appendChild(newHex);
+                updatePreview();
+            }
+        }
+
+        // 删除六边形卡片
+        function deleteHexagon() {
+            const selectedHex = document.querySelector('.preview-hexagon.selected');
+            if (selectedHex) {
+                selectedHex.remove();
+                selectElement('noteArea');
+            }
+        }
+
+        // 显示导入模态框
+        function showImportModal() {
+            document.getElementById('importModal').classList.add('show');
+        }
+
+        // 隐藏导入模态框
+        function hideImportModal() {
+            document.getElementById('importModal').classList.remove('show');
+            document.getElementById('importTextarea').value = '';
+        }
+
+        // 导入布局
+        function importLayout() {
+            const textarea = document.getElementById('importTextarea');
+            try {
+                const config = JSON.parse(textarea.value);
+                
+                // 验证配置结构
+                if (!config.window || !config.note_area || !config.category_area || !config.debug_panel) {
+                    throw new Error('配置结构不完整');
+                }
+
+                // 更新配置
+                currentConfig = { ...currentConfig, ...config };
+
+                // 更新表单
+                document.getElementById('windowWidth').value = currentConfig.window.width;
+                document.getElementById('windowHeight').value = currentConfig.window.height;
+                document.getElementById('windowRadius').value = currentConfig.window.border_radius;
+                document.getElementById('borderColor').value = currentConfig.window.border_color;
+                document.getElementById('borderWidth').value = currentConfig.window.border_width;
+                
+                document.getElementById('noteAreaHeight').value = currentConfig.note_area.height;
+                document.getElementById('noteSpacing').value = currentConfig.note_area.card_spacing;
+                document.getElementById('noteWidth').value = currentConfig.note_area.card_width;
+                document.getElementById('noteHeight').value = currentConfig.note_area.card_height;
+                if (currentConfig.note_area.margin) document.getElementById('noteMargin').value = currentConfig.note_area.margin;
+                if ('show_new_btn' in currentConfig.note_area) document.getElementById('showNewBtn').checked = currentConfig.note_area.show_new_btn;
+                if ('show_exit_btn' in currentConfig.note_area) document.getElementById('showExitBtn').checked = currentConfig.note_area.show_exit_btn;
+                
+                document.getElementById('categoryHeight').value = currentConfig.category_area.height;
+                document.getElementById('categoryRadius').value = currentConfig.category_area.tag_radius;
+                document.getElementById('categorySelectedColor').value = currentConfig.category_area.selected_color;
+                if (currentConfig.category_area.margin) document.getElementById('categoryMargin').value = currentConfig.category_area.margin;
+                
+                document.getElementById('showDebugPanel').checked = currentConfig.debug_panel.visible;
+                document.getElementById('debugText').value = currentConfig.debug_panel.text;
+                if (currentConfig.debug_panel.font_size) document.getElementById('debugFontSize').value = currentConfig.debug_panel.font_size;
+
+                if (currentConfig.hexagon) {
+                    document.getElementById('hexWidth').value = currentConfig.hexagon.width;
+                    document.getElementById('hexHeight').value = currentConfig.hexagon.height;
+                    document.getElementById('hexFillColor').value = currentConfig.hexagon.fill_color;
+                    document.getElementById('hexStrokeColor').value = currentConfig.hexagon.stroke_color;
+                    document.getElementById('hexStrokeWidth').value = currentConfig.hexagon.stroke_width;
+                    document.getElementById('hexFontSize').value = currentConfig.hexagon.font_size;
+                }
+
+                // 更新颜色预览
+                document.getElementById('borderColorPreview').style.background = currentConfig.window.border_color;
+                document.getElementById('categorySelectedPreview').style.background = currentConfig.category_area.selected_color;
+                if (currentConfig.hexagon) {
+                    document.getElementById('hexFillPreview').style.background = currentConfig.hexagon.fill_color;
+                    document.getElementById('hexStrokePreview').style.background = currentConfig.hexagon.stroke_color;
+                }
+
+                // 更新预览
+                updatePreview();
+
+                hideImportModal();
+                alert('布局配置导入成功！');
+            } catch (error) {
+                alert('导入失败：' + error.message);
+            }
+        }
+
+        // 显示导出模态框
+        function showExportModal() {
+            document.getElementById('exportTextarea').value = JSON.stringify(currentConfig, null, 2);
+            document.getElementById('exportModal').classList.add('show');
+        }
+
+        // 隐藏导出模态框
+        function hideExportModal() {
+            document.getElementById('exportModal').classList.remove('show');
+        }
+
+        // 复制配置到剪贴板
+        function copyConfig() {
+            const textarea = document.getElementById('exportTextarea');
+            textarea.select();
+            document.execCommand('copy');
+            alert('配置已复制到剪贴板！');
+        }
+
+        // 导出配置文件
+        function downloadConfig() {
+            const configStr = JSON.stringify(currentConfig, null, 2);
+            const blob = new Blob([configStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'layout_config.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            alert('布局配置已导出为文件！');
+        }
+
+        // 重置布局
+        function resetLayout() {
+            if (confirm('确定要重置布局吗？当前配置将丢失。')) {
+                // 重置为默认值
+                document.getElementById('windowWidth').value = 800;
+                document.getElementById('windowHeight').value = 550;
+                document.getElementById('windowRadius').value = 20;
+                document.getElementById('borderColor').value = '#daa520';
+                document.getElementById('borderWidth').value = 3;
+                
+                document.getElementById('noteAreaHeight').value = 380;
+                document.getElementById('noteSpacing').value = 25;
+                document.getElementById('noteWidth').value = 100;
+                document.getElementById('noteHeight').value = 115;
+                document.getElementById('noteMargin').value = 15;
+                document.getElementById('showNewBtn').checked = true;
+                document.getElementById('showExitBtn').checked = true;
+                
+                document.getElementById('categoryHeight').value = 40;
+                document.getElementById('categoryRadius').value = 12;
+                document.getElementById('categorySelectedColor').value = '#daa520';
+                document.getElementById('categoryMargin').value = 12;
+                
+                document.getElementById('showDebugPanel').checked = true;
+                document.getElementById('debugText').value = '调试模式已开启 - 日志输出到 debug.log | 按 F12 打开控件检查器';
+                document.getElementById('debugFontSize').value = 10;
+
+                document.getElementById('hexWidth').value = 80;
+                document.getElementById('hexHeight').value = 92;
+                document.getElementById('hexFillColor').value = '#292929';
+                document.getElementById('hexStrokeColor').value = '#b8860b';
+                document.getElementById('hexStrokeWidth').value = 2;
+                document.getElementById('hexFontSize').value = 10;
+
+                // 更新颜色预览
+                document.getElementById('borderColorPreview').style.background = '#daa520';
+                document.getElementById('categorySelectedPreview').style.background = '#daa520';
+                document.getElementById('hexFillPreview').style.background = '#292929';
+                document.getElementById('hexStrokePreview').style.background = '#b8860b';
+
+                // 更新预览
+                updatePreview();
+                
+                // 重置选中
+                selectElement('main');
+            }
+        }
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            updatePreview();
+            selectElement('main');
+        });
+
+        // 键盘快捷键
+        document.addEventListener('keydown', function(e) {
+            // Ctrl+S 保存/导出
+            if (e.ctrlKey && e.key === 's') {
+                e.preventDefault();
+                showExportModal();
+            }
+            
+            // Ctrl+R 重置
+            if (e.ctrlKey && e.key === 'r') {
+                e.preventDefault();
+                resetLayout();
+            }
+
+            // Delete 删除选中的六边形
+            if (e.key === 'Delete' && selectedElement === 'hexagon') {
+                deleteHexagon();
+            }
+
+            // Ctrl+D 复制六边形
+            if (e.ctrlKey && e.key === 'd' && selectedElement === 'hexagon') {
+                e.preventDefault();
+                duplicateHexagon();
+            }
+        });
+    </script>
+</body>
+</html>

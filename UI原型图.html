@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>桌面笔记工具 - UI原型图</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+            color: #fff;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #ffd700;
+            font-size: 28px;
+            margin-bottom: 40px;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+        
+        /* 主窗口原型 */
+        .main-window {
+            width: 800px;
+            height: 550px;
+            margin: 0 auto;
+            background: rgba(41, 41, 41, 0.95);
+            border-radius: 20px;
+            border: 3px solid #daa520;
+            box-shadow: 0 0 40px rgba(218, 165, 32, 0.3), inset 0 0 60px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* 笔记区域 */
+        .note-area {
+            height: 380px;
+            margin: 20px;
+            border: 2px solid #daa520;
+            border-radius: 12px;
+            position: relative;
+            background: rgba(20, 20, 20, 0.5);
+            overflow: hidden;
+        }
+        
+        .note-scroll {
+            height: 100%;
+            padding: 15px;
+            display: flex;
+            gap: 25px;
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
+        
+        /* 六边形笔记卡片 */
+        .hexagon {
+            width: 100px;
+            height: 115px;
+            flex-shrink: 0;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .hexagon svg {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .hexagon:hover .hex-fill {
+            fill: #3d3d3d;
+        }
+        
+        .hexagon:hover .hex-stroke {
+            stroke: #ffd700;
+        }
+        
+        .hexagon:hover .hex-glow {
+            opacity: 1;
+        }
+        
+        .hex-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #fff;
+            font-size: 12px;
+            font-weight: bold;
+            text-align: center;
+            width: 80px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .hex-fill { fill: #292929; }
+        .hex-stroke { stroke: #b8860b; stroke-width: 2; }
+        .hex-glow { opacity: 0; stroke: #daa520; stroke-width: 2; }
+        
+        /* 角落按钮 */
+        .corner-btn {
+            width: 40px;
+            height: 40px;
+            position: absolute;
+            background: linear-gradient(135deg, #ffa500 0%, #ff8c00 100%);
+            border: none;
+            border-radius: 0;
+            font-size: 24px;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s;
+        }
+        
+        .corner-btn:hover {
+            background: linear-gradient(135deg, #ffb833 0%, #ffa500 100%);
+        }
+        
+        .new-btn {
+            bottom: -2px;
+            left: -2px;
+            clip-path: polygon(0 100%, 0 0, 100% 0);
+        }
+        
+        .exit-btn {
+            top: -2px;
+            right: -2px;
+            clip-path: polygon(100% 0, 0 0, 100% 100%);
+            font-size: 20px;
+        }
+        
+        /* 分类区域 */
+        .category-area {
+            margin: 0 20px 15px;
+            padding: 12px 15px;
+            background: rgba(41, 41, 41, 0.95);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .category-tag {
+            padding: 8px 18px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .category-tag.selected {
+            background: #daa520;
+            color: #000;
+        }
+        
+        .category-tag.normal {
+            background: #444;
+            color: #fff;
+        }
+        
+        .category-tag.normal:hover {
+            background: #8b7355;
+        }
+        
+        .category-scroll {
+            flex: 1;
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 5px 0;
+        }
+        
+        .divider {
+            color: #666;
+            font-size: 18px;
+        }
+        
+        /* 调试面板 */
+        .debug-panel {
+            text-align: center;
+            padding: 8px;
+            color: #daa520;
+            font-size: 11px;
+        }
+        
+        /* 弹窗预览 */
+        .popups-section {
+            margin-top: 50px;
+        }
+        
+        .popups-section h2 {
+            color: #ffd700;
+            font-size: 20px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        
+        .popups-container {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+        
+        .popup {
+            width: 380px;
+            background: rgba(44, 44, 44, 0.95);
+            border-radius: 10px;
+            padding: 20px;
+            border: 2px solid #daa520;
+        }
+        
+        .popup-title {
+            color: #ffd700;
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #444;
+        }
+        
+        .popup-row {
+            margin-bottom: 12px;
+            font-size: 13px;
+        }
+        
+        .popup-label {
+            color: #888;
+            margin-bottom: 5px;
+        }
+        
+        .popup-value {
+            color: #daa520;
+        }
+        
+        .popup-content {
+            background: #444;
+            border: 1px solid #daa520;
+            border-radius: 5px;
+            padding: 10px;
+            min-height: 100px;
+            color: #fff;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+        
+        .popup-btn {
+            background: #daa520;
+            color: #000;
+            border: none;
+            padding: 8px 25px;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: background 0.3s;
+        }
+        
+        .popup-btn:hover {
+            background: #ffd700;
+        }
+        
+        .popup-btn.cancel {
+            background: #666;
+            color: #fff;
+            margin-left: 10px;
+        }
+        
+        .popup-btn.cancel:hover {
+            background: #888;
+        }
+        
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin: 10px 0;
+        }
+        
+        .checkbox {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: #fff;
+            font-size: 12px;
+        }
+        
+        .checkbox input {
+            width: 14px;
+            height: 14px;
+            accent-color: #daa520;
+        }
+        
+        /* 控件标注 */
+        .annotation {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 11px;
+            color: #ffd700;
+            pointer-events: none;
+            border: 1px solid #daa520;
+        }
+        
+        .annot-1 { top: -35px; left: 50%; transform: translateX(-50%); }
+        .annot-2 { top: 30px; right: -180px; }
+        .annot-3 { bottom: 120px; left: -160px; }
+        .annot-4 { bottom: 70px; left: 50%; transform: translateX(-50%); }
+        .annot-5 { bottom: -40px; left: 50%; transform: translateX(-50%); }
+        
+        /* 图例 */
+        .legend {
+            margin-top: 40px;
+            background: rgba(41, 41, 41, 0.9);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #daa520;
+        }
+        
+        .legend h3 {
+            color: #ffd700;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+        
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .legend-color {
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+        }
+        
+        .legend-text {
+            font-size: 13px;
+            color: #ccc;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🗒️ 桌面笔记工具 - UI原型图</h1>
+        
+        <!-- 主窗口原型 -->
+        <div class="main-window">
+            <!-- 标注 -->
+            <div class="annotation annot-1">主窗口 (DesktopNotePet)</div>
+            <div class="annotation annot-2">笔记滚动区域 (note_scroll)</div>
+            <div class="annotation annot-3">新建按钮 (new_note_btn)</div>
+            <div class="annotation annot-4">分类框架 (category_frame)</div>
+            <div class="annotation annot-5">调试面板 (debug_panel)</div>
+            
+            <!-- 笔记区域 -->
+            <div class="note-area">
+                <div class="note-scroll">
+                    <!-- 六边形笔记卡片 -->
+                    <div class="hexagon">
+                        <svg viewBox="0 0 100 115">
+                            <polygon points="50,5 95,30 95,85 50,110 5,85 5,30" class="hex-fill"/>
+                            <polygon points="50,5 95,30 95,85 50,110 5,85 5,30" class="hex-stroke" fill="none"/>
+                            <polygon points="50,5 95,30 95,85 50,110 5,85 5,30" class="hex-glow" fill="none"/>
+                        </svg>
+                        <div class="hex-text">工作周报</div>
+                    </div>
+                    
+                    <div class="hexagon">
+                        <svg viewBox="0 0 100 115">
+                            <polygon points="50,5 95,30 95,85 50,110 5,85 5,30" class="hex-fill"/>
+                            <polygon points="50,5 95,30 95,85 50,110 5,85 5,30" class="hex-stroke" fill="none"/>
+                            <polygon points="50,5 95,30 95,85 50,110 5,85 5,30" class="hex-glow" fill="none"/>
+                        </svg>
+                        <div class="hex-text">购物清单</div>
+                    </div>
+                    
+                    <div class="hexagon">
+                        <svg viewBox="0 0 100 115">
+                            <polygon points="50,5 95,30 95,85 50,110 5,85 5,30" class="hex-fill"/>
+                            <polygon points="50,5 95,30 95,85 50,110 5,85 5,30" class="hex-stroke" fill="none"/>
+                            <polygon points="50,5 95,30 95,85 50,110 5,85 5,30" class="hex-glow" fill="none"/>
+                        </svg>
+                        <div class="hex-text">学习笔记</div>
+                    </div>
+                    
+                    <div class="hexagon">
+                        <svg viewBox="0 0 100 115">
+                            <polygon points="50,5 95,30 95,85 50,110 5,85 5,30" class="hex-fill"/>
+                            <polygon points="50,5 95,30 95,85 50,110 5,85 5,30" class="hex-stroke" fill="none"/>
+                            <polygon points="50,5 95,30 95,85 50,110 5,85 5,30" class="hex-glow" fill="none"/>
+                        </svg>
+                        <div class="hex-text">会议记录</div>
+                    </div>
+                    
+                    <div class="hexagon">
+                        <svg viewBox="0 0 100 115">
+                            <polygon points="50,5 95,30 95,85 50,110 5,85 5,30" class="hex-fill"/>
+                            <polygon points="50,5 95,30 95,85 50,110 5,85 5,30" class="hex-stroke" fill="none"/>
+                            <polygon points="50,5 95,30 95,85 50,110 5,85 5,30" class="hex-glow" fill="none"/>
+                        </svg>
+                        <div class="hex-text">待办事项</div>
+                    </div>
+                    
+                    <div class="hexagon">
+                        <svg viewBox="0 0 100 115">
+                            <polygon points="50,5 95,30 95,85 50,110 5,85 5,30" class="hex-fill"/>
+                            <polygon points="50,5 95,30 95,85 50,110 5,85 5,30" class="hex-stroke" fill="none"/>
+                            <polygon points="50,5 95,30 95,85 50,110 5,85 5,30" class="hex-glow" fill="none"/>
+                        </svg>
+                        <div class="hex-text">旅行计划</div>
+                    </div>
+                </div>
+                
+                <!-- 角落按钮 -->
+                <button class="corner-btn new-btn">+</button>
+                <button class="corner-btn exit-btn">×</button>
+            </div>
+            
+            <!-- 分类区域 -->
+            <div class="category-area">
+                <div class="category-tag selected">全部</div>
+                <span class="divider">|</span>
+                <div class="category-scroll">
+                    <div class="category-tag normal">工作</div>
+                    <div class="category-tag normal">生活</div>
+                    <div class="category-tag normal">学习</div>
+                    <div class="category-tag normal">项目</div>
+                    <div class="category-tag normal">会议</div>
+                </div>
+                <span class="divider">|</span>
+                <div class="category-tag normal">待分类</div>
+            </div>
+            
+            <!-- 调试面板 -->
+            <div class="debug-panel">
+                🛠️ 调试模式已开启 - 日志输出到 debug.log | 按 F12 打开控件检查器
+            </div>
+        </div>
+        
+        <!-- 弹窗预览 -->
+        <div class="popups-section">
+            <h2>📦 弹窗组件预览</h2>
+            <div class="popups-container">
+                <!-- 查看笔记弹窗 -->
+                <div class="popup">
+                    <div class="popup-title">📄 查看笔记 - 工作周报</div>
+                    <div class="popup-row">
+                        <div class="popup-label">标题：</div>
+                        <div class="popup-value">工作周报</div>
+                    </div>
+                    <div class="popup-row">
+                        <div class="popup-label">分类：</div>
+                        <div class="popup-value">工作</div>
+                    </div>
+                    <div class="popup-row">
+                        <div class="popup-label">内容：</div>
+                        <div class="popup-content">本周完成了项目需求分析，编写了技术文档，参加了3次会议...</div>
+                    </div>
+                    <button class="popup-btn">关闭</button>
+                </div>
+                
+                <!-- 编辑笔记弹窗 -->
+                <div class="popup">
+                    <div class="popup-title">✏️ 新建笔记</div>
+                    <div class="popup-row">
+                        <div class="popup-label">标题：</div>
+                        <input type="text" style="width:100%; padding:6px; background:#444; border:1px solid #daa520; border-radius:4px; color:#fff;" placeholder="输入笔记标题">
+                    </div>
+                    <div class="popup-row">
+                        <div class="popup-label">分类（可多选）：</div>
+                        <div class="checkbox-group">
+                            <div class="checkbox"><input type="checkbox" checked>工作</div>
+                            <div class="checkbox"><input type="checkbox">生活</div>
+                            <div class="checkbox"><input type="checkbox">学习</div>
+                            <div class="checkbox"><input type="checkbox">项目</div>
+                        </div>
+                    </div>
+                    <div class="popup-row">
+                        <div class="popup-label">内容：</div>
+                        <textarea style="width:100%; height:80px; padding:6px; background:#444; border:1px solid #daa520; border-radius:4px; color:#fff; resize:none;" placeholder="输入笔记内容"></textarea>
+                    </div>
+                    <button class="popup-btn">保存</button>
+                    <button class="popup-btn cancel">取消</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 图例 -->
+        <div class="legend">
+            <h3>🎨 设计规范图例</h3>
+            <div class="legend-grid">
+                <div class="legend-item">
+                    <div class="legend-color" style="background:#daa520;"></div>
+                    <div class="legend-text">主题色 - 金色 (#daa520)</div>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background:#292929;"></div>
+                    <div class="legend-text">背景色 - 深灰 (#292929)</div>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background:#444444;"></div>
+                    <div class="legend-text">控件背景 - 中灰 (#444)</div>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background:#ffa500;"></div>
+                    <div class="legend-text">按钮色 - 橙色 (#ffa500)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
